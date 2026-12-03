@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Variable Reward Portrait Machine</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="A live portrait of what your feed's algorithm thinks of you. Interactive artwork and UX case study by Meg Kumar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Courier+Prime&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: an art piece inside a portfolio case study
+   IDEA a gallery wall: the feed is the brush, the algorithm paints the sitter
+   PICTURE the live cubist portrait, drawn large between the feed and the model readout
+   COLOUR pure white, ink #16131c, six tag inks with portfolio pink #EF3274 leading
+   TYPE DM Serif Display + Hanken Grotesk
+   LAYOUT laptop: feed | portrait | readout in one band; phone: title, portrait, feed, readout */
+:root{color-scheme:light;--bg:#fff;--ink:#16131c;--muted:#5f5a68;--line:#e8e4ec;--soft:#f6f4f8;--pink:#EF3274;--teal:#3FA9E0;--violet:#2B5A96;--green:#E3A01B;--amber:#7A4FD6;--coral:#1F8A70}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+#buzz{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+main,header,footer{position:relative;z-index:1}
+.band{padding-block:clamp(36px,5vw,80px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1280px;margin:0 auto}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(40px,5.4vw,68px)}
+h2{font-size:clamp(32px,3.8vw,48px);max-width:18ch}
+h3{font-size:26px}
+p{margin:0 0 1em}
+a{color:inherit;text-decoration-color:var(--pink);text-underline-offset:3px}
+.lede{font-size:clamp(18px,1.6vw,21px);color:var(--muted);max-width:44ch}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.lupi{font-size:12.5px;margin-top:10px;max-width:60ch;letter-spacing:.01em}
+nav.top{display:flex;justify-content:flex-end!important;flex-wrap:wrap;gap:8px 22px;align-items:center;justify-content:space-between;padding:14px max(5vw,16px);font-size:15px}
+nav.top b{font-family:"DM Serif Display",serif;font-weight:400;font-size:22px}
+nav.top div{display:flex;flex-wrap:wrap;gap:6px 20px}
+nav.top a{text-decoration:none;color:var(--muted)}
+nav.top a:hover{color:var(--ink)}
+.hero{padding-top:12px}
+.eyebrow{display:flex;align-items:center;gap:12px;margin:0 0 18px;font-size:14px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--pink)}
+.eyebrow::before{content:"";width:4px;height:24px;background:var(--pink);border-radius:1px}
+h1 em{display:block;font-family:"Courier Prime","Courier New",monospace;font-weight:400;font-style:normal;font-size:.58em;letter-spacing:-.07em;margin-top:.24em}
+h1 em span{color:var(--pink)!important}
+.facts{display:grid;grid-template-columns:repeat(5,minmax(0,auto));justify-content:space-between;gap:16px 32px;margin:0 0 clamp(60px,8vw,116px);padding:0}
+.facts dt{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.facts dd{margin:0;font-size:15px;font-weight:500;max-width:30ch}
+.facts .hot{color:var(--pink)}
+.title-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px 48px;align-items:end;margin-bottom:24px}
+.studio{display:grid;grid-template-columns:300px minmax(0,1fr) 300px;gap:28px;align-items:start}
+.easel{display:flex;flex-direction:column;align-items:center}
+.canvas-box{position:relative;width:100%;max-width:min(100%,76vh,680px);aspect-ratio:1/1;border-radius:6px;box-shadow:0 0 0 1px var(--line),0 18px 40px -24px rgba(22,19,28,.35);background:#fbfaf7;overflow:hidden}
+.canvas-box canvas{position:absolute;inset:0;width:100%;height:100%}
+.plaque{margin-top:16px;text-align:center}
+.plaque h3{font-size:clamp(24px,2.4vw,32px)}
+.plaque p{margin:4px 0 0;color:var(--muted);font-size:15px}
+.phone{position:relative;width:100%;max-width:300px;margin:0 auto;border-radius:30px;background:#16131c;padding:9px;box-shadow:0 18px 40px -24px rgba(22,19,28,.5)}
+.feed{position:relative;height:560px;overflow-y:auto;scroll-snap-type:y mandatory;border-radius:22px;background:#111;scrollbar-width:none;outline:none}
+.feed::-webkit-scrollbar{display:none}
+.feed:focus-visible{box-shadow:0 0 0 3px var(--pink)}
+.post{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;user-select:none}
+.post canvas{position:absolute;inset:0;width:100%;height:100%}
+.ov{position:absolute;z-index:2;inset:auto 0 0 0;padding:14px 56px 16px 14px;color:#fff;font-size:14px;background:linear-gradient(transparent,rgba(0,0,0,.42))}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:600;font-size:13px;color:#fff;margin-bottom:4px}
+.dwell{position:absolute;left:0;bottom:0;height:3px;background:#fff;width:0;z-index:2}
+.post iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:1;opacity:0;transition:opacity .3s;background:#000}
+.post iframe.live{opacity:1}
+.ov a{color:#fff;font-weight:600;text-decoration:none}
+.ov a:hover{text-decoration:underline}
+.credits{columns:3;column-gap:32px;font-size:14px;padding:0;list-style:none}
+.credits li{break-inside:avoid;margin-bottom:6px}
+.credits i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+.note{font-size:13px;color:var(--pink);text-align:center;margin:6px 0 0}
+.rail{position:absolute;z-index:2;right:8px;bottom:22px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;font-size:12px}
+.heart{width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.28);color:#fff;cursor:pointer;display:grid;place-items:center}
+.heart svg{width:24px;height:24px}
+.heart.on{color:var(--pink);background:#fff}
+#mini{display:none;position:absolute;top:18px;right:18px;width:92px;height:92px;border-radius:10px;box-shadow:0 0 0 2px #fff,0 6px 16px rgba(0,0,0,.35);z-index:3;pointer-events:none}
+.feed-ctl{display:flex;justify-content:center;gap:10px;margin-top:12px}
+.btn{font:600 15px/1 "Hanken Grotesk",sans-serif;padding:12px 16px;min-height:44px;border-radius:99px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:var(--soft)}
+.btn:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.btn.solid{background:var(--ink);color:#fff}
+.btn.solid:hover{background:#2c2833}
+.btn.pink{background:var(--pink);border-color:var(--pink);color:#fff}
+.btn.icon{width:44px;padding:0;justify-content:center}
+.hint{font-size:14px;color:var(--muted);text-align:center;margin:10px 0 0}
+.panel{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:16px;padding:18px}
+.panel h4{margin:0 0 10px;font-size:15px;font-weight:700}
+.rows{display:grid;gap:10px;margin-bottom:16px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;font-size:14px}
+.row .nm{display:flex;align-items:center;gap:7px}
+.row .nm i{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+.row .ct{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.track{grid-column:1/-1;position:relative;height:10px;border-radius:99px;background:var(--soft)}
+.track .fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
+.track .unc{position:absolute;top:-3px;bottom:-3px;border-radius:99px;border:1.5px dashed rgba(22,19,28,.35)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.stat{background:var(--soft);border-radius:10px;padding:8px 10px}
+.stat b{display:block;font-size:24px;font-family:"DM Serif Display",serif;font-weight:400;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--muted)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.sims{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.sims .btn{font-size:13px;padding:8px 12px;min-height:38px}
+select{font:15px "Hanken Grotesk",sans-serif;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink);width:100%;min-height:40px}
+.reveal{margin-top:14px;padding:14px;border-radius:12px;background:#fff1f5;border:1px solid #f7c3d4;font-size:15px}
+.reveal strip{display:flex;gap:2px;margin-top:8px}
+.strip{display:flex;gap:2px;margin-top:10px;flex-wrap:wrap}
+.strip i{width:6px;height:18px;border-radius:2px;display:block}
+.saved{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.saved img{width:72px;height:72px;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
+.legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 18px;margin-top:28px;font-size:14px}
+.legend div{display:flex;gap:8px;align-items:flex-start}
+.legend i{width:12px;height:12px;border-radius:3px;margin-top:5px;flex:none}
+.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;border-top:1.5px solid var(--ink);padding-top:18px}
+.meta b{display:block;font-size:14px}
+.meta span{color:var(--muted);font-size:15px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:start}
+.sec-head{margin-bottom:28px}
+.sec-head p{max-width:62ch}
+.bars{display:grid;gap:14px}
+.bar-row{display:grid;grid-template-columns:96px minmax(0,1fr) 92px;gap:12px;align-items:center;font-size:15px}
+.bar-row .bt{position:relative;height:28px;border-radius:6px;background:var(--soft)}
+.bar-row .use{position:absolute;inset:0 auto 0 0;background:#fbd2df;border-radius:6px}
+.bar-row .const{position:absolute;inset:0 auto 0 0;background:var(--pink);border-radius:6px}
+.bar-row .num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-top:12px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:8px 0 18px}
+.big3 b{display:block;font-family:"DM Serif Display",serif;font-weight:400;font-size:clamp(40px,4.6vw,60px);line-height:1;color:var(--pink)}
+.big3 span{font-size:15px;color:var(--muted)}
+.scrolly{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,64px)}
+.steps{padding-bottom:20vh}
+.step{min-height:68vh;display:flex;flex-direction:column;justify-content:center;opacity:.5;transition:opacity .3s}
+.step.on{opacity:1}
+.step h3{margin-bottom:10px}
+.step .src{font-size:14px;color:var(--muted)}
+.sticky{position:sticky;top:10vh;height:80vh}
+.fig{position:relative;height:100%;border-radius:16px;background:rgba(255,255,255,.94);border:1px solid var(--line)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:14px "Hanken Grotesk",sans-serif;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:4px}
+.card{background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:16px;padding:22px}
+.dumb{display:grid;gap:18px;margin-top:14px}
+.dumb-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;font-size:15px}
+.dumb-line{position:relative;height:22px}
+.dumb-line::before{content:"";position:absolute;left:0;right:0;top:10px;height:2px;background:var(--line)}
+.dumb-line .seg{position:absolute;top:9px;height:4px;background:var(--ink);border-radius:2px}
+.dumb-line .d{position:absolute;top:3px;width:16px;height:16px;border-radius:50%;margin-left:-8px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:700;border-bottom:1.5px solid var(--ink);padding:10px 12px 10px 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:12px 12px 12px 0;vertical-align:top}
+td:first-child{font-weight:600;min-width:150px}
+.gap-row td{background:#fff1f5}
+.map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.map .card h3{font-size:22px;margin-bottom:6px}
+.swatches{display:flex;gap:6px;margin:10px 0 4px}
+.swatches i{flex:1;height:10px;border-radius:3px}
+.iter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.iter canvas{width:100%;aspect-ratio:1/1;border-radius:8px;box-shadow:0 0 0 1px var(--line);background:#fbfaf7;display:block;margin-bottom:12px}
+.gallery{display:grid;grid-template-columns:120px repeat(3,minmax(0,1fr));gap:14px;align-items:center}
+.gallery canvas{width:100%;aspect-ratio:1/1;border-radius:6px;box-shadow:0 0 0 1px var(--line);display:block}
+.gallery .lab{font-weight:700;font-size:15px}
+.gallery .cap{font-size:13px;color:var(--muted);margin-top:6px}
+.gallery .colh{font-family:"DM Serif Display",serif;font-size:22px}
+.props{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.props .card>b{display:block;font-family:"DM Serif Display",serif;font-weight:400;font-size:44px;color:var(--pink);line-height:1;margin-bottom:8px}
+.mock{border-radius:14px;background:var(--soft);padding:12px;margin:12px 0;font-size:14px}
+.toggle{display:inline-block;width:38px;height:22px;border-radius:99px;background:var(--pink);position:relative;vertical-align:middle}
+.toggle::after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+ol.refs{padding-left:0;list-style:none;columns:2;column-gap:48px;font-size:15px}
+ol.refs li{break-inside:avoid;margin-bottom:12px;padding-left:22px;text-indent:-22px}
+footer{border-top:1px solid var(--line)}
+@media(max-width:1120px){#mini{display:block}.studio{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.easel{grid-column:1/-1;order:-1}.canvas-box{max-width:min(100%,620px)}}
+@media(max-width:900px){.facts{grid-template-columns:repeat(2,minmax(0,1fr));justify-content:stretch}.credits{columns:2}.title-row,.split,.scrolly{grid-template-columns:minmax(0,1fr)}.meta{grid-template-columns:repeat(2,minmax(0,1fr))}.map,.props{grid-template-columns:minmax(0,1fr)}.legend{grid-template-columns:repeat(2,minmax(0,1fr))}ol.refs{columns:1}.sticky{top:8px;height:46vh;z-index:2;order:-1}.fig{background:#fff;box-shadow:0 8px 20px -12px rgba(22,19,28,.3)}.step{padding-top:50vh;min-height:90vh}.step{min-height:56vh;justify-content:flex-start;padding-top:8vh}.step>*{background:rgba(255,255,255,.95)}}
+@media(max-width:680px){.studio{grid-template-columns:minmax(0,1fr)}.feed{height:520px}.gallery{grid-template-columns:repeat(3,minmax(0,1fr))}.gallery .lab{grid-column:1/-1;margin-top:8px}.gallery .colh{font-size:16px}.gallery .blank{display:none}.iter{grid-template-columns:minmax(0,1fr)}.big3{grid-template-columns:minmax(0,1fr)}.bar-row{grid-template-columns:80px minmax(0,1fr) 78px;font-size:14px}.dumb-row{grid-template-columns:minmax(0,1fr)}
+table.stack thead{display:none}table.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}table.stack td{border:0;padding:4px 0}table.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--muted);font-weight:600}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.step{transition:none}}
+</style>
+
+</head>
+<body>
+<canvas id="buzz" aria-hidden="true"></canvas>
+
+<header>
+<nav class="top" aria-label="Page">
+  <div><a href="#studio">Portrait</a><a href="#problem">Problem</a><a href="#research">Research</a><a href="#process">Process</a><a href="#viewers">Simulations</a><a href="#proposals">Proposals</a><a href="#refs">References</a></div>
+</nav>
+</header>
+
+<main>
+<section class="band hero" id="studio" aria-label="Live portrait maker">
+ <div class="wrap">
+  <p class="eyebrow">Interactive artwork / UX case study / 2026</p>
+  <div class="title-row">
+   <h1>The Variable Reward <em aria-label="PORTRAIT MACHINE"><span style="color:#EF3274">P</span><span style="color:#1F8A70">O</span><span style="color:#E3A01B">R</span><span style="color:#3FA9E0">T</span><span style="color:#D6204E">R</span><span style="color:#2B5A96">A</span><span style="color:#F2701A">I</span><span style="color:#7A4FD6">T</span> <span style="color:#E3A01B">M</span><span style="color:#D6204E">A</span><span style="color:#1F8A70">C</span><span style="color:#EF3274">H</span><span style="color:#3FA9E0">I</span><span style="color:#2B5A96">N</span><span style="color:#7A4FD6">E</span></em></h1>
+   <p class="lede">Scroll the feed. A recommender learns your taste in real time and paints what it thinks of you as a cubist portrait. Nothing is stored or sent anywhere.</p>
+  </div>
+  <dl class="facts">
+   <div><dt>Discipline</dt><dd>Interactive art + UX research</dd></div>
+   <div><dt>Lens</dt><dd>Computational neuroscience</dd></div>
+   <div><dt>Course</dt><dd>VIS 162: Speculative Science &amp; Design Invention, UC San Diego</dd></div>
+   <div><dt>Tools</dt><dd>JavaScript · HTML Canvas · TikTok embed player</dd></div>
+   <div><dt>Status</dt><dd class="hot">Completed 2026</dd></div>
+  </dl>
+  <div class="studio">
+   <div>
+    <div class="phone"><canvas id="mini" aria-hidden="true"></canvas><div class="feed" id="feed" tabindex="0" aria-label="Feed of stand-in posts. Use arrow keys to move, L to like."></div></div>
+    <div class="feed-ctl">
+     <button class="btn icon" id="soundBtn" aria-pressed="false" aria-label="Sound off. Turn sound on" title="Sound"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="sndWave" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+     <button class="btn icon" id="up" aria-label="Previous post"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
+     <button class="btn icon" id="down" aria-label="Next post"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+     <button class="btn" id="likeBtn" aria-label="Like this post"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3.1 4.5 6.9 4.5c2.1 0 3.6 1.1 5.1 3 1.5-1.9 3-3 5.1-3 3.8 0 6 3.8 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg>Like</button>
+    </div>
+    <p class="hint">Linger on what you enjoy and skip what you don't. Double tap a post to like it. Videos start muted.</p>
+    <p class="note" id="srcNote" hidden></p>
+   </div>
+
+   <div class="easel">
+    <div class="canvas-box"><canvas id="portrait" role="img" aria-label="Generative cubist portrait built from the recommender's model of you"></canvas></div>
+    <div class="plaque"><h3 id="pTitle">A stranger, still blurry</h3><p id="pSub">Portrait of viewer 0000, after 0 swipes</p></div>
+   </div>
+
+   <aside class="panel" aria-label="What the algorithm has learned">
+    <h4>What the feed thinks of you</h4>
+    <div class="rows" id="rows"></div>
+    <div class="stats">
+     <div class="stat"><b id="sSw">0</b><span>posts seen</span></div>
+     <div class="stat"><b id="sSu">0</b><span>surprises</span></div>
+     <div class="stat"><b id="sAv">0.00</b><span>average reward</span></div>
+     <div class="stat"><b id="sTi">0:00</b><span>time watching</span></div>
+    </div>
+    <div class="btns">
+     <button class="btn pink" id="revealBtn">Reveal my feed</button>
+     <button class="btn" id="saveBtn">Save portrait</button>
+     <button class="btn" id="resetBtn">Start over</button>
+    </div>
+    <div id="reveal" class="reveal" hidden></div>
+    <div class="saved" id="saved"></div>
+    <h4 style="margin-top:18px">Let a simulated viewer scroll</h4>
+    <div class="sims">
+     <button class="btn" data-sim="calm">Calm watcher</button>
+     <button class="btn" data-sim="skim">Skimmer</button>
+     <button class="btn" data-sim="chaos">Chaos seeker</button>
+    </div>
+    <label class="small muted" for="source">Feed source</label>
+    <select id="source" style="margin-bottom:10px"><option value="tiktok">TikTok videos (39, embedded and credited)</option><option value="stand">Stand-in posts drawn in the browser</option></select>
+    <label class="small muted" for="sched">Reward schedule for stand-in posts</label>
+    <select id="sched"><option value="hidden">Assigned at random, revealed at the end</option><option value="steady">Steady: every post is decent</option><option value="variable">Variable: mostly dull, rare jackpots</option></select>
+   </aside>
+  </div>
+
+  <div class="legend" aria-label="How to read the portrait">
+   <div><i style="background:var(--teal)"></i><span><b>Calm</b> opens the left eye</span></div>
+   <div><i style="background:var(--violet)"></i><span><b>Music</b> enlarges the right eye</span></div>
+   <div><i style="background:var(--green)"></i><span><b>Animals</b> reshapes the nose</span></div>
+   <div><i style="background:var(--amber)"></i><span><b>Funny</b> widens the mouth</span></div>
+   <div><i style="background:var(--coral)"></i><span><b>Food</b> paints the ear and fills out the cheeks</span></div>
+   <div><i style="background:var(--pink)"></i><span><b>Chaos</b> grows the hair and sharpens the chin</span></div>
+  </div>
+  <p class="small muted" style="margin-top:14px;max-width:80ch">Each topic changes a feature's size and shape, from a buzz cut to a wild mane, a sleepy eye to a wide one, a button nose to a long hooked one. Bigger features mean the algorithm thinks you like that topic more than your others. Features that split into overlapping copies are ones it is still unsure about. Each shard is a moment the feed surprised you. The feed streams 39 public TikTok videos through TikTok's official embed player, each credited to its creator. If TikTok's player can't load, generated stand-in posts take over so the piece never stops.</p>
+ </div>
+</section>
+
+
+<section class="band" id="problem">
+ <div class="wrap split">
+  <div>
+   <h2>The feed learns you. You never see what it learned.</h2>
+   <p class="lede" style="margin-top:18px">Every swipe trains two learners at once. Your reward system learns to keep checking, and the platform's recommender learns what keeps you there. The second one builds a detailed model of each person, and that model stays private to the platform.</p>
+   <p>TikTok's own explainer says a strong signal of interest, such as finishing a longer video, is weighted more heavily than weak ones. When the Wall Street Journal ran 100 bot accounts that only lingered on or replayed videos matching an assigned interest, the For You feed narrowed around those interests fast.</p>
+   <div class="big3">
+    <div><b>224</b><span>videos served to one bot</span></div>
+    <div><b>33</b><span>minutes of scrolling</span></div>
+    <div><b>93%</b><span>of its feed then about sadness and depression</span></div>
+   </div>
+   <p class="small muted">Sources: TikTok Newsroom (2020); Wall Street Journal video investigation (July 2021), summarized by Tubefilter.</p>
+  </div>
+  <div class="card">
+   <h3 style="margin-bottom:6px">Feeds are part of the day</h3>
+   <p class="muted small">Share of U.S. teens ages 13 to 17 who use each platform, and who use it almost constantly. Pew Research Center, fall 2025, 1,458 teens.</p>
+   <div class="bars" id="pew"></div>
+   <div class="key"><span><i style="background:#fbd2df"></i>Use it</span><span><i style="background:var(--pink)"></i>Almost constantly</span></div>
+   <p class="small muted" style="margin-top:14px">TikTok's "almost constantly" share rose from 16% in 2022 to 21% in 2025.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="research">
+ <div class="wrap">
+  <div class="sec-head"><h2>Same average, very different surprise</h2><p class="lede" style="margin-top:14px">The research behind the piece, told with one simulated learner scrolling two feeds that pay out the same on average.</p><p class="small muted lupi">Visual approach inspired by designer Giorgia Lupi's <a href="https://giorgialupi.com/data-humanism-my-manifesto-for-a-new-data-world">data humanism</a> methodology for infographics.</p></div>
+  <div class="scrolly">
+   <div class="steps">
+    <div class="step" data-m="1"><div><h3>A feed is a reward schedule</h3><p>Most posts are filler, a few are great, and you can't predict which. Behavioral psychology calls this a variable-ratio schedule, the pattern Ferster and Skinner linked to persistent responding. The chart shows two feeds with the same average quality. The top one is steady. The bottom one hides rare jackpots among dull posts.</p><p class="src">Ferster and Skinner (1957)</p></div></div>
+    <div class="step" data-m="2"><div><h3>The brain keeps a running guess</h3><p>The learner keeps an estimate of how good the next post will be, nudging it after every swipe. On both feeds that estimate settles near the same value, because the averages are equal.</p><p class="src">Sutton and Barto (2018)</p></div></div>
+    <div class="step" data-m="3"><div><h3>Dopamine reports the surprise</h3><p>Work by Terry Sejnowski of UC San Diego's Institute for Neural Computation with Read Montague and Peter Dayan showed that dopamine neurons behave like a reward prediction error: the gap between what you got and what you expected. The pink spikes are that gap.</p><p class="src">Montague, Dayan and Sejnowski (1996); Schultz, Dayan and Montague (1997)</p></div></div>
+    <div class="step" data-m="4"><div><h3>The variable feed is full of jolts</h3><p>Same average, but the variable feed produces far more large positive surprises. Those jolts are the slot machine feeling. The portrait draws each one as a shard.</p><p class="src">Simulation computed live in this page</p></div></div>
+    <div class="step" data-m="5"><div><h3>Wanting is not liking</h3><p>Berridge and Robinson separated wanting a reward from enjoying it. On Twitter, Milli and colleagues found the engagement-ranked feed did not match what users said they preferred. A feed tuned for time spent can raise wanting without raising enjoyment.</p><p class="src">Berridge and Robinson (1998); Milli et al. (2025)</p></div></div>
+   </div>
+   <div class="sticky"><div class="fig" id="surpriseFig"></div></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" aria-labelledby="inc-h">
+ <div class="wrap split">
+  <div>
+   <h2 id="inc-h">A cousin of a museum study down the hall</h2>
+   <p class="lede" style="margin-top:18px">At UC San Diego's Swartz Center for Computational Neuroscience, Dr. Ying Choon Wu's Art + Empathy project records visitors' brain activity, heart activity and eye movements while they look at paintings at the San Diego Museum of Art.</p>
+   <p>That project reads the body to understand how people meet a painting. This piece reads a thumb to show how a feed reads a person. A 2022 poster from the lab found two kinds of viewers: strong responders, whose viewing time rose sharply with how emotionally arousing a painting felt, and weak responders, whose viewing time rose much less.</p>
+   <p>That finding shaped the design. Watch time is the main signal feeds use, yet for weak responders it says little about what they feel. So the portrait is honest about being a guess: uncertain features stay fractured, and the plaque says how few swipes the guess rests on.</p>
+  </div>
+  <div class="card">
+   <h3 style="margin-bottom:6px">Watch time is an uneven signal</h3>
+   <p class="small muted">Viewing time on a painting that moves someone compared with one that doesn't. A sketch of the pattern described by Carrillosulub, Lange and Wu (2022), not their data.</p>
+   <div class="dumb">
+    <div class="dumb-row"><span><b>Strong responder</b><br><span class="muted small">looks much longer</span></span><div class="dumb-line"><span class="seg" style="left:18%;width:64%"></span><span class="d" style="left:18%;background:#cfc9d6"></span><span class="d" style="left:82%;background:var(--pink)"></span></div></div>
+    <div class="dumb-row"><span><b>Weak responder</b><br><span class="muted small">barely changes</span></span><div class="dumb-line"><span class="seg" style="left:18%;width:14%"></span><span class="d" style="left:18%;background:#cfc9d6"></span><span class="d" style="left:32%;background:var(--pink)"></span></div></div>
+   </div>
+   <div class="key"><span><i style="background:#cfc9d6"></i>Painting that doesn't move them</span><span><i style="background:var(--pink)"></i>Painting that does</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" aria-labelledby="audit-h">
+ <div class="wrap">
+  <div class="sec-head"><h2 id="audit-h">Platforms now show a little of the model</h2><p class="lede" style="margin-top:14px">I audited the transparency and control features that exist today. They show topics in words and sliders. None shows how sure the system is, or how often it is engineering surprise.</p></div>
+  <div class="scroll">
+  <table class="stack">
+   <thead><tr><th>Feature</th><th>Launched</th><th>What you see</th><th>What stays hidden</th></tr></thead>
+   <tbody>
+    <tr><td data-l="Feature">TikTok Manage Topics</td><td data-l="Launched">Aug 2024</td><td data-l="What you see">Sliders for broad categories such as food, travel and humor</td><td data-l="What stays hidden">What the system already believes about you, and how strongly</td></tr>
+    <tr><td data-l="Feature">Instagram Your Algorithm</td><td data-l="Launched">Dec 2025, U.S. first</td><td data-l="What you see">An AI-written summary of your recent interests, with topics you can see more or less of</td><td data-l="What stays hidden">Confidence, and the rhythm of rewards in your Reels</td></tr>
+    <tr><td data-l="Feature">Non-personalized feed (EU Digital Services Act)</td><td data-l="Launched">TikTok, Aug 2023</td><td data-l="What you see">A feed of popular videos in your region, not based on profiling</td><td data-l="What stays hidden">The profile itself; the switch removes the model rather than showing it</td></tr>
+    <tr><td data-l="Feature">Bits of Freedom v. Meta, Amsterdam</td><td data-l="Launched">Ruling, Oct 2025</td><td data-l="What you see">Meta ordered to make a user's non-profiled feed choice persist</td><td data-l="What stays hidden">Still a choice between two feeds, not a view of either</td></tr>
+    <tr class="gap-row"><td data-l="Feature">This project</td><td data-l="Launched">Dec 2026</td><td data-l="What you see">The model drawn as a portrait: preference, uncertainty and surprise</td><td data-l="What stays hidden">Nothing about the model; it runs in your browser and stores nothing</td></tr>
+   </tbody>
+  </table>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="process">
+ <div class="wrap">
+  <div class="sec-head"><h2>Every mark is a number</h2><p class="lede" style="margin-top:14px">The portrait is not decoration. Each visual property reads one quantity from the bandit, so the image can be checked against the code.</p></div>
+  <div class="map">
+   <div class="card"><h3>Preference becomes size and shape</h3><p>Each topic's score, compared with your other topics, sets the size and the shape of one feature. Low, middle and high scores switch the feature into a different form, so two viewers end up looking like different people.</p><div class="swatches"><i style="background:#e9e5ee"></i><i style="background:#f7b8cc"></i><i style="background:#f27aa0"></i><i style="background:var(--pink)"></i></div><p class="small muted">Estimated reward, low to high</p></div>
+   <div class="card"><h3>Uncertainty becomes cubism</h3><p>Fewer observations means wider uncertainty, drawn as overlapping, rotated copies of a feature, the way cubism shows several viewpoints at once. As evidence builds, each feature settles into one form.</p></div>
+   <div class="card"><h3>Surprise becomes a shard</h3><p>When a post beats the estimate by a wide margin, the prediction error fires a ring and leaves a shard in that topic's color. A variable feed covers a face in shards.</p></div>
+  </div>
+  <div class="iter" style="margin-top:40px">
+   <div><canvas id="v1"></canvas><h3>Iteration 1: the bloom</h3><p class="muted">Petals per topic read as a chart. It was accurate but didn't feel like a person, and nobody saw themselves in it.</p></div>
+   <div><canvas id="v2"></canvas><h3>Iteration 2: the sitter</h3><p class="muted">Mapping topics to facial features made the same numbers feel personal. Cubism gave uncertainty a visual language that art audiences already read.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" aria-labelledby="cur-h">
+ <div class="wrap split">
+  <div>
+   <h2 id="cur-h">What a brand new account is served</h2>
+   <p class="lede" style="margin-top:18px">To build the feed, I logged out and recorded TikTok's For You page in the order it played. The default feed did not cover my six topics.</p>
+   <p>Gaming clips, sports and skits dominated. Not one of the first 35 videos was about animals or food, so I pulled those from further down. Food stayed rare: 4 clear food posts in 79 more. I also removed seven videos, including jokes about real tragedies and an injury clip, before using the feed in a classroom.</p>
+  </div>
+  <div class="card">
+   <div class="big3" style="margin:0">
+    <div><b>0</b><span>animal or food posts in the first 35</span></div>
+    <div><b>4</b><span>food posts in the next 79</span></div>
+    <div><b>39</b><span>videos in the final, tagged pool</span></div>
+   </div>
+   <p class="small muted" style="margin:14px 0 0">Collected from TikTok's logged-out For You feed on December 3, 2026. One person's sample on one day, so a snapshot, not a measurement.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="viewers">
+ <div class="wrap">
+  <div class="sec-head"><h2>Three simulated viewers, two feeds</h2><p class="lede" style="margin-top:14px">I tuned the piece with simulated viewers before anyone played it. Each one keeps the same taste across both feeds. Only the reward schedule changes. These portraits are computed in your browser right now.</p></div>
+  <div class="gallery" id="gallery"></div>
+  <p class="small muted" style="margin-top:16px">Simulated viewers are a design tool, not evidence about people. They show what the mapping does under each schedule, so the live piece reads clearly when real viewers arrive.</p>
+ </div>
+</section>
+
+<section class="band" id="proposals">
+ <div class="wrap">
+  <div class="sec-head"><h2>What product teams could ship</h2><p class="lede" style="margin-top:14px">The artwork argues for three concrete changes, each small enough to test.</p></div>
+  <div class="props">
+   <div class="card"><b>1</b><h3>A portrait view</h3><p>A "See what the feed thinks of me" screen that shows the model with its uncertainty, next to the controls that already exist. Trust grows when people can see what a system believes before they adjust it.</p><div class="mock"><b>Your feed, this week</b><br>Mostly calm and music. Still unsure about food.</div></div>
+   <div class="card"><b>2</b><h3>A steady mode</h3><p>A switch that smooths the reward schedule, serving fewer jackpots and fewer duds at the same average quality. Instagram and TikTok already offer feed choices in the EU, so the setting has a home.</p><div class="mock"><span class="toggle" aria-hidden="true"></span> Steady mode<br><span class="muted">Fewer surprises, same good stuff</span></div></div>
+   <div class="card"><b>3</b><h3>Enjoyment per minute</h3><p>Pair time spent with a stated-satisfaction signal and report enjoyment per minute. Milli and colleagues showed engagement ranking can miss what users say they prefer; a ratio makes that gap visible on a dashboard.</p><div class="mock"><b>Session</b> 18 min<br>Enjoyed 4 of 5 checks in</div></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" aria-labelledby="next-h">
+ <div class="wrap split">
+  <div>
+   <h2 id="next-h">Limits, and what comes next</h2>
+   <p class="lede" style="margin-top:18px">The bandit here is a small cousin of production recommenders, and 39 hand-tagged videos are a tiny pool next to TikTok's catalog. The piece claims recognition, not behavior change.</p>
+  </div>
+  <div>
+   <p><b>A bigger, living pool.</b> The feed reads TikTok's play events as the dwell signal. Loading the video list from a shared sheet would let me rotate in new videos without touching code.</p>
+   <p><b>Your own data.</b> TikTok's data download includes a watch history file. A viewer could load it locally and see a portrait built from data the platform already holds.</p>
+   <p><b>The body as input.</b> With wearable EEG and eye tracking like the Art + Empathy lab uses, the portrait could be painted from what a viewer's body does, not only their thumb.</p>
+   <p><b>Playtests.</b> A few classmates at the final critique will tell me whether the mapping reads without a lecture.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="credits" aria-labelledby="cred-h">
+ <div class="wrap">
+  <h2 id="cred-h" style="margin-bottom:12px">Video credits</h2>
+  <p class="muted" style="max-width:70ch">The live feed plays these public videos through TikTok's embed player. All rights belong to their creators. Each name links to the original video.</p>
+  <ul class="credits" id="creditList"></ul>
+ </div>
+</section>
+
+<section class="band" id="refs">
+ <div class="wrap">
+  <h2 style="margin-bottom:24px">References</h2>
+  <ol class="refs">
+   <li>Berridge, K. C., and Robinson, T. E. (1998). What is the role of dopamine in reward: Hedonic impact, reward learning, or incentive salience? <i>Brain Research Reviews, 28</i>(3), 309 to 369.</li>
+   <li>Carrillosulub, E., Lange, L., and Wu, Y. C. (2022). Individual variability in aesthetic experience: A mobile EEG and eye tracking study at the San Diego Museum of Art [Poster abstract]. <a href="https://sccn.ucsd.edu/~jiversen/pdfs/MoBI2022_Poster_Abstracts.pdf">MoBI 2022</a>.</li>
+   <li>Bits of Freedom. (2025, October 16). <a href="https://edri.org/our-work/judge-in-the-bits-of-freedom-vs-meta-lawsuit-meta-must-respect-users-choice/">Judge in the Bits of Freedom vs. Meta lawsuit: Meta must respect users' choice</a>. European Digital Rights (EDRi).</li>
+   <li>Eyal, N. (2014). <i>Hooked: How to build habit-forming products.</i> Portfolio/Penguin.</li>
+   <li>Ferster, C. B., and Skinner, B. F. (1957). <i>Schedules of reinforcement.</i> Appleton-Century-Crofts.</li>
+   <li>Grosser, B. (2014). What do metrics want? How quantification prescribes social interaction on Facebook. <i>Computational Culture, 4.</i></li>
+   <li>Instagram. (2025, December 10). <a href="https://about.instagram.com/blog/announcements/reels-algorithm-control">Introducing a new way to see and control your algorithm</a>. Reported by <a href="https://techcrunch.com/2025/12/10/instagrams-new-your-algorithm-tool-gives-you-more-control-over-the-reels-you-see">TechCrunch</a>.</li>
+   <li>Insight Lab, UC San Diego. <a href="https://insight.ucsd.edu/art-empathy/">Art + Empathy</a>. Swartz Center for Computational Neuroscience.</li>
+   <li>Li, L., Chu, W., Langford, J., and Schapire, R. E. (2010). A contextual-bandit approach to personalized news article recommendation. <i>Proceedings of WWW 2010</i>, 661 to 670.</li>
+   <li>Lupi, G. (2017). <a href="https://giorgialupi.com/data-humanism-my-manifesto-for-a-new-data-world">Data humanism: My manifesto for a new data world</a>. Originally published in <i>PRINT Magazine</i>.</li>
+   <li>Milli, S., Carroll, M., Wang, Y., Pandey, S., Zhao, S., and Dragan, A. D. (2025). <a href="https://academic.oup.com/pnasnexus/article/4/3/pgaf062/8052060">Engagement, user satisfaction, and the amplification of divisive content on social media</a>. <i>PNAS Nexus, 4</i>(3), pgaf062.</li>
+   <li>Montague, P. R., Dayan, P., and Sejnowski, T. J. (1996). A framework for mesencephalic dopamine systems based on predictive Hebbian learning. <i>Journal of Neuroscience, 16</i>(5), 1936 to 1947.</li>
+   <li>Pew Research Center. (2025, December 9). <a href="https://www.pewresearch.org/internet/2025/12/09/teens-social-media-and-ai-chatbots-2025/">Teens, social media and AI chatbots 2025</a> (report and topline).</li>
+   <li>Schultz, W., Dayan, P., and Montague, P. R. (1997). A neural substrate of prediction and reward. <i>Science, 275</i>(5306), 1593 to 1599.</li>
+   <li>Schüll, N. D. (2012). <i>Addiction by design: Machine gambling in Las Vegas.</i> Princeton University Press.</li>
+   <li>Sutton, R. S., and Barto, A. G. (2018). <i>Reinforcement learning: An introduction</i> (2nd ed.). MIT Press.</li>
+   <li>TechCrunch. (2023, August 4). <a href="https://techcrunch.com/2023/08/04/tiktok-algorithm-dsa/">Coming soon to TikTok in Europe: A 'For You' feed without the TikTok algorithm</a>.</li>
+   <li>TechCrunch. (2024, August 30). <a href="https://techcrunch.com/2024/08/30/tiktoks-new-manage-topics-tool-gives-you-more-control-over-your-for-you-feed-heres-how-to-use-it">TikTok's new Manage Topics tool gives you more control over your For You feed</a>.</li>
+   <li>TikTok. (2020, June 18). <a href="https://newsroom.tiktok.com/how-tiktok-recommends-videos-for-you/?lang=en">How TikTok recommends videos #ForYou</a>.</li>
+   <li>Wall Street Journal. (2021, July). How TikTok's algorithm figures out your deepest desires [Video investigation]. Summarized by <a href="https://tubefilter.com/2021/07/21/tiktok-recommendation-algorithm-wall-street-journal-guillaume-chaslot/">Tubefilter</a>.</li>
+  </ol>
+ </div>
+</section>
+</main>
+
+<footer class="band">
+ <div class="wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px">
+  <span><b>Meg Kumar</b>, designer and researcher, UC San Diego</span>
+  <span class="muted">The Variable Reward Portrait Machine, 2026. Runs entirely in your browser.</span>
+ </div>
+</footer>
+
+<script>
+{
+const TAGS=[
+ {k:'calm',f:'left eye',c:'#3FA9E0'},{k:'music',f:'right eye',c:'#2B5A96'},{k:'animals',f:'nose',c:'#E3A01B'},
+ {k:'funny',f:'mouth',c:'#7A4FD6'},{k:'food',f:'ear',c:'#1F8A70'},{k:'chaos',f:'hair',c:'#EF3274'}];
+const NAMES=['The calm watcher','The listener','The animal lover','The laugher','The snacker','The chaos seeker'];
+const PERSONAS={
+ calm:{name:'Calm watcher',taste:[.95,.45,.75,.2,.25,.05],steps:60,noise:.07},
+ skim:{name:'Skimmer',taste:[.3,.3,.3,.3,.3,.3],steps:14,noise:.14},
+ chaos:{name:'Chaos seeker',taste:[.1,.3,.2,.75,.25,.98],steps:60,noise:.07}};
+const INK='#111014';let MAINPASS=true;
+function mixW(h,k){const c=rgb(h);return'rgb('+c.map(v=>Math.round(v+(255-v)*k)).join(',')+')'}
+const VIDS=[["7693406160187116818", "jakobgan1", 0], ["7693065497876679943", "lewis.514", 5], ["7693326581036633376", "risingballers", 5], ["7693413546352200990", "urfavgingy.69", 1], ["7692850085918706962", "censchord", 3], ["7694271515830816007", "ushiwakavolleyball", 5], ["7692890583399992597", "lea_8000", 0], ["7693907132462222593", "greatness_.7", 3], ["7694361649930669330", "noxzeezglass", 0], ["7694092859862994179", "pov.pov55", 1], ["7693624415816371488", "s8turno", 3], ["7693664918578482445", "isthatreallyzen", 3], ["7693167588632907021", "kickinitmarr_", 5], ["7693182924589370646", "brocraft2013", 5], ["7693036199157550349", "houseofhighlights", 3], ["7694024990466870558", "happyme6810", 0], ["7693126626019790093", "paggy.xixi", 3], ["7694025615535639838", "katestts0", 3], ["7693771501333417229", "duncan_airlines", 5], ["7693344913311681806", "dr.nick.md", 3], ["7693665129090518294", "lknowtori", 3], ["7692543011678342422", "teamapplehead", 1], ["7694087494588960031", "percy.pickett", 0], ["7692918084071345422", "btjsznn", 3], ["7694079700842351903", "mrjohnbond12", 2], ["7693618885211262229", "farzhaliyevfaa", 1], ["7694115851145891103", "kartman882", 2], ["7692944667486194958", "bocaboysfishing1", 2], ["7692898731628317984", "aileen_kr4", 0], ["7693300674943143181", "siko_ed0t", 2], ["7692951723991715103", "desiflavorsreno", 4], ["7694100820849151245", "thecreaturefeature19", 4], ["7692860744827784470", "cookingkatee", 4], ["7694005008496479518", "lougirl877", 4], ["7693931693463375124", "receitasevidas", 4], ["7692569284840606997", "polarmangaming", 5], ["7693653897725955359", "jordanbl12", 5], ["7693544511410048270", "87stackss", 0], ["7692902278084234519", "bricklayerbx", 5]];
+const PLAYER='https://www.tiktok.com/player/v1/';
+const PARAMS='?autoplay=1&muted=1&loop=1&controls=0&progress_bar=0&play_button=0&volume_control=0&fullscreen_button=0&timestamp=0&rel=0&music_info=0&description=0&closed_caption=0&native_context_menu=0';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())}
+function rgb(h){const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]}
+function rgba(h,a){const c=rgb(h);return`rgba(${c[0]},${c[1]},${c[2]},${a})`}
+function tone(h,q,light){const c=rgb(h),g=(c[0]+c[1]+c[2])/3,k=.18+.82*q;return'rgb('+c.map(v=>Math.round((g+(v-g)*k)*(1-light)+255*light)).join(',')+')'}
+
+/* ---------- bandit model ---------- */
+function Model(seed,schedule){
+ this.r=rng(seed);this.seed=seed;this.schedule=schedule;
+ this.mu=TAGS.map(()=>.3);this.n=TAGS.map(()=>0);this.swipes=0;this.sumR=0;this.jackpots=0;
+ this.shards=[];this.served=[];this.last=-1;this.streak=0;this.watch=0;
+}
+Model.prototype.pick=function(){
+ const r=this.r;let best=0,bv=-9;
+ if(r()<.12)best=Math.floor(r()*6);
+ else for(let i=0;i<6;i++){const s=this.mu[i]+gauss(r)*.32/Math.sqrt(this.n[i]+1);if(s>bv){bv=s;best=i}}
+ if(best===this.last&&this.streak>=2)best=(best+1+Math.floor(r()*5))%6;
+ this.streak=best===this.last?this.streak+1:0;this.last=best;
+ const q=this.schedule==='steady'?clamp(.55+gauss(r)*.04,.42,.68):(r()<.18?.95:.46);
+ return{tag:best,q,jack:q>.85,seed:Math.floor(r()*1e9)};
+};
+Model.prototype.learn=function(p,rew,now){
+ const i=p.tag,d=rew-this.mu[i];
+ this.n[i]++;this.mu[i]+=d/(this.n[i]+1);this.swipes++;this.sumR+=rew;if(p.jack)this.jackpots++;
+ this.served.push({tag:i,q:p.q,r:rew,d,real:!!p.vid});
+ let shard=null;if(d>.28){shard={tag:i,d,seed:p.seed,born:now};this.shards.push(shard)}
+ return{d,shard};
+};
+function simReward(pe,p,r){return clamp(pe.taste[p.tag]*.55+(p.q-.55)*1.2+.15+gauss(r)*pe.noise,0,1)}
+function simulate(pe,schedule,seed){
+ const m=new Model(seed,schedule);
+ for(let s=0;s<pe.steps;s++){const p=m.pick();m.learn(p,simReward(pe,p,m.r),-1e6)}
+ return m;
+}
+function viewOf(m){return{v:viewVals(m.mu),u:m.n.map(n=>1/Math.sqrt(1+n)),shards:m.shards,pulses:[],swipes:m.swipes}}
+
+/* ---------- portrait renderer ---------- */
+const BG='rgba(196,160,112,.34)',SKIN='#d6ec7e',DOT='rgba(112,78,46,.30)',STRIPE='rgba(112,78,46,.22)';
+let GEO={wf:1,ch:.5};
+function anch(i){return[[188,228],[312,208],[258,262],[248,346],[250+128*GEO.wf+6,262],[250,118]][i]}
+function viewVals(mu){const mean=mu.reduce((a,b)=>a+b,0)/mu.length,dev=Math.max(.06,...mu.map(x=>Math.abs(x-mean)));return mu.map(x=>clamp(.35*clamp((x-.12)/.8,0,1)+.65*clamp(.5+(x-mean)/(2*dev),0,1),0,1))}
+function poly(ctx,pts,fill,stroke,lw){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||2;ctx.stroke()}}
+function faceShape(){const w=GEO.wf,c=GEO.ch,jw=(98-36*c)*w;return[[250,96],[250-104*w,130],[250-128*w,250],[250-jw,352],[250,412+c*22],[250+jw*.96,356],[250+128*w,256],[250+104*w,126]]}
+function drawPortrait(ctx,W,st,now){
+ const S=W/500;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,W);ctx.scale(S,S);
+ ctx.lineJoin='round';ctx.lineCap='round';
+ GEO={wf:.8+.4*st.v[4],ch:st.v[5]};
+ ctx.fillStyle='#fbf6ee';ctx.fillRect(0,0,500,500);ctx.fillStyle=BG;ctx.fillRect(0,0,500,500);
+ ctx.fillStyle=DOT;for(let y=12;y<500;y+=13)for(let x=10+(y/13%2)*6.5;x<296-y*.24;x+=13){ctx.beginPath();ctx.arc(x,y,2.1,0,6.283);ctx.fill()}
+ ctx.strokeStyle=STRIPE;ctx.lineWidth=1.4;for(let k=0;k<40;k++){const x=300+k*12;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x-140,500);ctx.stroke()}
+ poly(ctx,[[64,500],[106,442],[205,410],[295,410],[394,442],[436,500]],'#f4f1ea',INK,5);
+ poly(ctx,[[214,350],[286,350],[294,430],[206,430]],SKIN,INK,4.5);
+ backHair(ctx,st.v[5]);
+ const F=faceShape();poly(ctx,F,SKIN,INK,5);
+ ctx.strokeStyle=rgba(INK,.55);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(250,96);ctx.lineTo(262,250);ctx.lineTo(250,F[4][1]);ctx.stroke();
+ [4,5,0,1,2,3].forEach(i=>{
+  const v=st.v[i],u=st.u[i],col=TAGS[i].c,k=1+Math.round(u*5),[ax,ay]=anch(i);
+  for(let j=k-1;j>=0;j--){
+   const r=rng(i*977+j*131+7),dx=j?(r()-.5)*u*70:0,dy=j?(r()-.5)*u*50:0,rot=j?(r()-.5)*u*.7:0,main=j===0;
+   ctx.save();ctx.translate(ax+dx,ay+dy);ctx.rotate(rot);ctx.translate(-ax,-ay);
+   MAINPASS=main;ctx.globalAlpha=main?1:.5;
+   ctx.fillStyle=main?mixW(col,(1-v)*.5):rgba(col,.15+.25*v);
+   ctx.strokeStyle=main?INK:col;ctx.lineWidth=main?3.6:1.6;
+   feature(ctx,i,v);ctx.restore();
+  }
+ });
+ st.shards.forEach(s=>{
+  const r=rng(s.seed),[ax,ay]=anch(s.tag),a=r()*6.283,rad=34+r()*70;
+  const x=clamp(ax+Math.cos(a)*rad,18,482),y=clamp(ay+Math.sin(a)*rad,18,482);
+  const age=(now-s.born)/1000,sc=age<.45?easeBack(age/.45):1,z=(8+s.d*26)*sc;
+  ctx.save();ctx.translate(x,y);ctx.rotate(r()*6.283);
+  poly(ctx,[[0,-z],[z*.62,z*.7],[-z*.58,z*.46]],TAGS[s.tag].c,INK,2);ctx.restore();
+ });
+ st.pulses.forEach(p=>{
+  const age=(now-p.born)/1000;if(age>1.1)return;const[ax,ay]=anch(p.tag);
+  ctx.strokeStyle=rgba(TAGS[p.tag].c,1-age/1.1);ctx.lineWidth=5*(1-age/1.1)+1;
+  ctx.beginPath();ctx.arc(ax,ay,14+age*110,0,6.283);ctx.stroke();
+ });
+ ctx.restore();
+}
+function easeBack(t){const c=1.9;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)}
+function backHair(ctx,h){
+ if(h<.18)return;
+ const col=TAGS[5].c,w=GEO.wf,ex=8+h*52,L=250-128*w-ex,R=250+128*w+ex,top=84-h*60;
+ const len=h<.45?236+h*60:h<.7?300+(h-.45)*240:360+(h-.7)*150,fill=mixW(col,(1-h)*.45),jag=h>.6;
+ const dome=[],rx=(R-L)/2-8,cy=176,ry=cy-top,n=h>.7?18:14;
+ for(let k=0;k<=n;k++){const a=Math.PI+k/n*Math.PI,sp=h>.7&&k%2?(h-.7)*150:0;dome.push([250+Math.cos(a)*(rx+sp*.5),cy+Math.sin(a)*(ry+sp)])}
+ poly(ctx,dome,fill,INK,4.5);
+ [-1,1].forEach(d=>{
+  const ox=d<0?L:R,pts=[[250+d*100*w,150],[ox-d*14,168],[ox,256],[ox+d*2,len]];
+  if(jag){for(let z=1;z<=5;z++)pts.push([ox-d*z*13,len+(z%2?-18:0)])}else pts.push([ox-d*60,len]);
+  pts.push([250+d*62*w,len-16],[250+d*96*w,230]);
+  poly(ctx,pts,fill,INK,4.5);
+  ctx.strokeStyle=rgba(INK,.55);ctx.lineWidth=2;
+  for(let s=0;s<3;s++){ctx.beginPath();ctx.moveTo(ox-d*(10+s*14),190);ctx.bezierCurveTo(ox-d*(2+s*14),260,ox-d*(20+s*14),300,ox-d*(8+s*14),len-14);ctx.stroke()}
+ });
+}
+function feature(ctx,i,v){
+ const col=ctx.fillStyle,w=GEO.wf;
+ if(i===5){
+  if(v<.18){ctx.beginPath();ctx.moveTo(250-104*w,132);ctx.quadraticCurveTo(250,78,250+104*w,128);ctx.quadraticCurveTo(250,100,250-104*w,132);ctx.closePath();ctx.fill();if(MAINPASS){ctx.setLineDash([4,5])}ctx.stroke();ctx.setLineDash([]);return}
+  if(v<.45){const y=150+(v-.18)*90;ctx.beginPath();ctx.moveTo(250-108*w,148);ctx.quadraticCurveTo(250,62,250+108*w,144);ctx.lineTo(250+104*w,y);for(let k=0;k<=8;k++)ctx.lineTo(250+104*w-k*26*w,y+(k%2?6:0));ctx.closePath();ctx.fill();ctx.stroke();return}
+  if(v<.7){ctx.beginPath();ctx.moveTo(250-112*w,226);ctx.quadraticCurveTo(250-130*w,90,250,70);ctx.quadraticCurveTo(250+130*w,84,250+112*w,150);ctx.quadraticCurveTo(250+10,120,250-112*w,226);ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(250-60*w,180);ctx.quadraticCurveTo(250,110,250+80*w,136);ctx.stroke();return}
+  const n=7+Math.round((v-.7)*20),amp=26+(v-.7)*190;ctx.beginPath();ctx.moveTo(250-112*w,160);
+  for(let s=0;s<=n;s++){const t=s/n,x=250-112*w+t*224*w,base=120-Math.sin(t*Math.PI)*40;ctx.lineTo(x,base-(s%2?amp:amp*.1))}
+  ctx.lineTo(250+112*w,156);ctx.quadraticCurveTo(250,112,250-112*w,160);ctx.closePath();ctx.fill();ctx.stroke();return}
+ if(i===0){const ex=188,ey=228;
+  if(v<.3){const lw=20+v*30;ctx.beginPath();ctx.moveTo(ex-lw,ey);ctx.quadraticCurveTo(ex,ey-5,ex+lw,ey);ctx.quadraticCurveTo(ex,ey+14,ex-lw,ey);ctx.closePath();ctx.fill();ctx.stroke();
+   for(let k=0;k<5;k++){const t=(k+1)/6,x=ex-lw+t*2*lw,y=ey+4+Math.sin(t*Math.PI)*6;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-2,y+9);ctx.stroke()}
+   ctx.beginPath();ctx.moveTo(ex-lw-4,ey-18);ctx.lineTo(ex+lw,ey-16);ctx.stroke();return}
+  if(v<.65){const lw=24+v*26,h=9+v*11;ctx.beginPath();ctx.moveTo(ex-lw,ey);ctx.quadraticCurveTo(ex,ey-h*2,ex+lw,ey);ctx.quadraticCurveTo(ex,ey+h*2,ex-lw,ey);ctx.closePath();
+   if(MAINPASS){ctx.fillStyle='#fff';ctx.fill();ctx.save();ctx.clip();ctx.fillStyle=col;ctx.beginPath();ctx.arc(ex+3,ey,h*.95,0,6.283);ctx.fill();ctx.fillStyle=INK;ctx.beginPath();ctx.arc(ex+3,ey,h*.45,0,6.283);ctx.fill();ctx.restore()}else ctx.fill();
+   ctx.stroke();ctx.beginPath();ctx.moveTo(ex-lw-4,ey-h*1.8);ctx.quadraticCurveTo(ex,ey-h*2.8,ex+lw+2,ey-h*1.6);ctx.stroke();return}
+  const r=20+(v-.65)*48;ctx.beginPath();ctx.arc(ex,ey,r,0,6.283);
+  if(MAINPASS){ctx.fillStyle='#fff';ctx.fill();ctx.fillStyle=col;ctx.beginPath();ctx.arc(ex+3,ey+2,r*.62,0,6.283);ctx.fill();ctx.fillStyle=INK;ctx.beginPath();ctx.arc(ex+3,ey+2,r*.3,0,6.283);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex+r*.2,ey-r*.2,r*.12,0,6.283);ctx.fill();ctx.beginPath();ctx.arc(ex,ey,r,0,6.283)}else ctx.fill();
+  ctx.stroke();for(let k=0;k<6;k++){const a=-2.6+k*.32;ctx.beginPath();ctx.moveTo(ex+Math.cos(a)*r,ey+Math.sin(a)*r);ctx.lineTo(ex+Math.cos(a)*(r+12),ey+Math.sin(a)*(r+12));ctx.stroke()}
+  ctx.beginPath();ctx.moveTo(ex-r-6,ey-r-14);ctx.quadraticCurveTo(ex,ey-r-34,ex+r+6,ey-r-10);ctx.stroke();return}
+ if(i===1){const ex=312,ey=208;
+  if(v<.3){const r=4+v*10;ctx.fillStyle=INK;ctx.beginPath();ctx.arc(ex,ey,r,0,6.283);ctx.fill();ctx.beginPath();ctx.moveTo(ex-16,ey-12);ctx.lineTo(ex+16,ey-15);ctx.stroke();return}
+  const z=v<.65?14+v*22:26+(v-.65)*56;ctx.beginPath();ctx.moveTo(ex,ey-z);ctx.lineTo(ex+z*1.15,ey);ctx.lineTo(ex,ey+z*.8);ctx.lineTo(ex-z*.9,ey);ctx.closePath();
+  if(MAINPASS){ctx.fillStyle='#fff';ctx.fill();ctx.save();ctx.clip();ctx.fillStyle=col;ctx.beginPath();ctx.arc(ex+z*.15,ey,z*.5,0,6.283);ctx.fill();ctx.fillStyle=INK;ctx.beginPath();ctx.arc(ex+z*.15,ey,z*.22,0,6.283);ctx.fill();ctx.restore()}else ctx.fill();
+  ctx.stroke();
+  if(v>=.65){ctx.strokeStyle=col;ctx.lineWidth=4;for(let k=1;k<=2;k++){ctx.beginPath();ctx.arc(ex+z*1.15,ey,10+k*10,-.7,.7);ctx.stroke()}}
+  return}
+ if(i===2){
+  if(v<.34){const nw=10+v*34,nh=9+v*24;ctx.beginPath();ctx.ellipse(256,278,nw,nh,0,0,6.283);ctx.fill();ctx.stroke();ctx.fillStyle=INK;[-1,1].forEach(d=>{ctx.beginPath();ctx.ellipse(256+d*nw*.42,278+nh*.35,2.8,2,0,0,6.283);ctx.fill()});return}
+  if(v<.67){const L=34+v*56,o=16+v*40;ctx.beginPath();ctx.moveTo(252,224);ctx.lineTo(252+o,224+L);ctx.lineTo(242,220+L*.94);ctx.closePath();ctx.fill();ctx.stroke();return}
+  const L=60+(v-.67)*120,o=34+(v-.67)*130;ctx.beginPath();ctx.moveTo(250,200);ctx.lineTo(256+o*.55,224+L*.55);ctx.lineTo(252+o,222+L);ctx.quadraticCurveTo(246+o*.6,236+L,236,226+L*.96);ctx.lineTo(244,232+L*.7);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.arc(246+o*.55,226+L*.9,5,0,Math.PI*1.2);ctx.stroke();return}
+ if(i===3){const m=Math.sqrt(v),my=342,maxw=Math.min(128*w*.6,(98-36*GEO.ch)*w*.95),mw=Math.min(maxw,18+m*82),cv=(m-.32)*84,op=clamp((m-.55)/.4,0,1)*36;
+  const path=()=>{ctx.beginPath();ctx.moveTo(248-mw,my);ctx.quadraticCurveTo(244,my+cv+10+op,248+mw*.9,my-4);ctx.quadraticCurveTo(244,my+cv*.35-op*.2,248-mw,my);ctx.closePath()};
+  path();ctx.fill();ctx.stroke();
+  if(op>2&&MAINPASS){ctx.save();path();ctx.clip();ctx.fillStyle=INK;ctx.beginPath();ctx.ellipse(246,my+cv*.55+op*.45,mw*.7,op*.55+4,0,0,6.283);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(248-mw*.6,my+cv*.3-2,mw*1.15,Math.min(10,op*.3+3));ctx.restore();path();ctx.stroke()}
+  return}
+ if(i===4){const ex=250+128*w+6,ey=262,rw=5+v*24,rh=12+v*44;ctx.beginPath();ctx.ellipse(ex,ey,rw,rh,.15,-Math.PI/2,Math.PI/2);ctx.lineTo(ex-rw*.3,ey+rh*.6);ctx.ellipse(ex-rw*.3,ey,rw*.42,rh*.6,.15,Math.PI/2,-Math.PI/2,true);ctx.closePath();ctx.fill();ctx.stroke();
+  if(v>.6&&MAINPASS){ctx.strokeStyle=col;ctx.lineWidth=5;ctx.beginPath();ctx.arc(ex,ey+rh+10,8+(v-.6)*26,0,6.283);ctx.stroke();ctx.strokeStyle=INK;ctx.lineWidth=1.5;ctx.stroke()}}
+}
+function drawBloom(ctx,W,st){
+ const S=W/500;ctx.setTransform(S,0,0,S,0,0);ctx.fillStyle='#fbfaf7';ctx.fillRect(0,0,500,500);
+ const R=215,r=rng(11);TAGS.forEach((t,i)=>{const v=st.v[i],a0=i*Math.PI/3-Math.PI/2,k=2+Math.round(st.u[i]*6);
+  for(let j=0;j<k;j++){const a=a0+(r()-.5)*st.u[i],L=R*(.35+v*.65),w=16+v*40,nx=-Math.sin(a),ny=Math.cos(a),mx=250+Math.cos(a)*L*.55,my=250+Math.sin(a)*L*.55;
+   ctx.beginPath();ctx.moveTo(250,250);ctx.quadraticCurveTo(mx+nx*w,my+ny*w,250+Math.cos(a)*L,250+Math.sin(a)*L);ctx.quadraticCurveTo(mx-nx*w,my-ny*w,250,250);ctx.fillStyle=rgba(t.c,.22);ctx.fill();ctx.strokeStyle=rgba(t.c,.7);ctx.lineWidth=1.4;ctx.stroke()}});
+ ctx.beginPath();ctx.arc(250,250,14,0,6.283);ctx.fillStyle='#888';ctx.fill();
+}
+
+/* ---------- stand-in posts ---------- */
+function drawCard(ctx,w,h,p,t){
+ const T=TAGS[p.tag],q=p.q,R=rng(p.seed),sp=.4+q*1.2,c=l=>tone(T.c,q,l);
+ ctx.fillStyle=c(.78);ctx.fillRect(0,0,w,h);
+ if(p.tag===0){ctx.fillStyle=c(.3);ctx.beginPath();ctx.arc(w*.5,h*.34,w*(.14+.1*q),0,6.283);ctx.fill();
+  for(let b=0;b<4;b++){ctx.fillStyle=c(.62-b*.16);ctx.beginPath();ctx.moveTo(0,h);const y0=h*(.5+b*.12);for(let x=0;x<=w;x+=8)ctx.lineTo(x,y0+Math.sin(x/w*6+t*sp*.6+b)*h*.025*(1+q));ctx.lineTo(w,h);ctx.fill()}}
+ else if(p.tag===1){const n=3+Math.round(q*6);for(let k=n;k>0;k--){const rr=((k/n+t*sp*.15)%1)*w*.62;ctx.strokeStyle=c(.15+.5*(rr/(w*.62)));ctx.lineWidth=3+q*5;ctx.beginPath();ctx.arc(w/2,h*.4,rr,0,6.283);ctx.stroke()}
+  const nb=8+Math.round(q*12),bw=w/nb;for(let b=0;b<nb;b++){const hh=h*(.06+.18*(.5+.5*Math.sin(t*sp*3+b*1.3+R())));ctx.fillStyle=c(.1+.3*(b%2));ctx.fillRect(b*bw+2,h-hh-40,bw-4,hh)}}
+ else if(p.tag===2){const n=q>.85?3:1+Math.round(q);for(let k=0;k<n;k++){const cx=w*(n===1?.5:.2+.3*k),cy=h*.55+Math.sin(t*sp*2+k)*6,s=w*(n===1?.22:.13);
+  ctx.fillStyle=c(.2);ctx.beginPath();ctx.ellipse(cx,cy+s*.9,s*1.2,s*.8,0,0,6.283);ctx.fill();ctx.beginPath();ctx.arc(cx,cy,s,0,6.283);ctx.fill();
+  ctx.beginPath();ctx.moveTo(cx-s*.9,cy-s*.4);ctx.lineTo(cx-s*.6,cy-s*1.5);ctx.lineTo(cx-s*.2,cy-s*.8);ctx.moveTo(cx+s*.9,cy-s*.4);ctx.lineTo(cx+s*.6,cy-s*1.5);ctx.lineTo(cx+s*.2,cy-s*.8);ctx.fill();
+  const blink=(t+k)%3.2<.14;ctx.fillStyle='#fff';[-1,1].forEach(d=>{ctx.beginPath();blink?ctx.rect(cx+d*s*.38-s*.18,cy-s*.12,s*.36,3):ctx.arc(cx+d*s*.38,cy-s*.1,s*.2,0,6.283);ctx.fill()});
+  if(!blink){ctx.fillStyle='#16131c';[-1,1].forEach(d=>{ctx.beginPath();ctx.arc(cx+d*s*.38+Math.sin(t)*2,cy-s*.08,s*.09,0,6.283);ctx.fill()})}
+  ctx.fillStyle=c(.5);ctx.beginPath();ctx.arc(cx,cy+s*.3,s*.12,0,6.283);ctx.fill()}}
+ else if(p.tag===3){const cols=q>.7?3:2,rows=q>.7?4:2+Math.round(q),s=Math.min(w/cols,h*.7/rows)*.36;
+  for(let a=0;a<rows;a++)for(let b=0;b<cols;b++){const cx=w*(b+.5)/cols,cy=h*.12+(a+.5)*h*.7/rows+Math.abs(Math.sin(t*sp*3+a+b*2))*-10*q;
+   ctx.fillStyle=c(.15);ctx.beginPath();ctx.arc(cx,cy,s,0,6.283);ctx.fill();ctx.fillStyle='#fff';[-1,1].forEach(d=>{ctx.beginPath();ctx.arc(cx+d*s*.38,cy-s*.2,s*.24,0,6.283);ctx.fill()});
+   ctx.fillStyle='#16131c';[-1,1].forEach(d=>{const an=t*sp*4+a+b+d;ctx.beginPath();ctx.arc(cx+d*s*.38+Math.cos(an)*s*.1,cy-s*.2+Math.sin(an)*s*.1,s*.1,0,6.283);ctx.fill()});
+   ctx.strokeStyle='#16131c';ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy+s*.12,s*.45,.15*Math.PI,.85*Math.PI);ctx.stroke()}}
+ else if(p.tag===4){const n=q>.85?3:1+Math.round(q),pal=['#f6c1d3','#fff3c4','#c9efe0','#d9d2ff'];for(let k=0;k<n;k++){const cx=w*(n===1?.5:.25+.25*k),cy=h*(.4+.12*(k%2)),s=w*(n===1?.26:.15);
+  ctx.fillStyle=c(.35);ctx.beginPath();ctx.arc(cx,cy,s,0,6.283);ctx.fill();ctx.fillStyle=c(.6);ctx.beginPath();ctx.arc(cx,cy,s*.82,0,6.283);ctx.fill();ctx.fillStyle=c(.78);ctx.beginPath();ctx.arc(cx,cy,s*.32,0,6.283);ctx.fill();
+  const ns=6+Math.round(q*22);for(let m=0;m<ns;m++){const a=R()*6.283+t*sp*.4,rr=s*(.42+R()*.36);ctx.save();ctx.translate(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr);ctx.rotate(R()*3);ctx.fillStyle=q>.5?pal[m%4]:c(.9);ctx.fillRect(-5,-1.5,10,3);ctx.restore()}}}
+ else{const n=6+Math.round(q*30);for(let k=0;k<n;k++){const x0=R()*w,y0=(R()*h+t*sp*60*(.5+R()))%h;ctx.strokeStyle=k%3?c(.1+.4*R()):'#16131c';ctx.lineWidth=2+R()*4;ctx.beginPath();ctx.moveTo(x0,y0);for(let z=1;z<5;z++)ctx.lineTo(x0+z*14*(R()-.3),y0+(z%2?-1:1)*18*R());ctx.stroke()}
+  for(let k=0;k<n;k++){ctx.fillStyle=c(R()*.5);ctx.save();ctx.translate(R()*w,(R()*h+t*sp*90)%h);ctx.rotate(t*sp+k);ctx.fillRect(-5,-5,10,10);ctx.restore()}}
+ if(p.jack){for(let k=0;k<14;k++){const x=R()*w,y=R()*h*.85,s=4+R()*8,tw=.5+.5*Math.sin(t*5+k*1.7);ctx.fillStyle='rgba(255,255,255,'+(.4+.6*tw)+')';ctx.beginPath();ctx.moveTo(x,y-s*tw);ctx.lineTo(x+s*.25,y-s*.25);ctx.lineTo(x+s*tw,y);ctx.lineTo(x+s*.25,y+s*.25);ctx.lineTo(x,y+s*tw);ctx.lineTo(x-s*.25,y+s*.25);ctx.lineTo(x-s*tw,y);ctx.lineTo(x-s*.25,y-s*.25);ctx.fill()}}
+}
+
+/* ---------- live studio ---------- */
+const mini=document.getElementById('mini'),mctx=mini.getContext('2d'),feed=document.getElementById('feed'),pc=document.getElementById('portrait'),pctx=pc.getContext('2d');
+let source='tiktok',soundOn=false,fails=0,pools=[],model,posts,active,activeStart,auto=false,viewerId,disp={v:TAGS.map(()=>0),u:TAGS.map(()=>1)},pulses=[],postCount=0;
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>=.6)setActive(+e.target.dataset.i)})},{root:feed,threshold:[.6]});
+function newSession(){
+ const sel=document.getElementById('sched').value;
+ const sched=sel==='hidden'?(Math.random()<.5?'steady':'variable'):sel;
+ model=new Model(Math.floor(Math.random()*1e9),sched);
+ viewerId=String(Math.floor(Math.random()*9000)+1000);
+ posts=[];active=null;pulses=[];feed.innerHTML='';postCount=0;fails=0;pools=TAGS.map(()=>[]);
+ document.getElementById('reveal').hidden=true;
+ addPost();addPost();feed.scrollTop=0;setActive(0);updatePanel();
+}
+function addPost(){
+ const p=model.pick();p.id=posts.length;p.liked=false;p.done=false;postCount++;
+ if(source==='tiktok'&&!auto){p.vid=nextVideo(p.tag);p.q=.6;p.jack=false}
+ const el=document.createElement('article');el.className='post';el.dataset.i=p.id;
+ const cap=p.vid?'<a href="https://www.tiktok.com/@'+encodeURIComponent(p.vid[1])+'/video/'+p.vid[0]+'" target="_blank" rel="noopener">@'+esc(p.vid[1])+'</a> on TikTok':'Stand-in post '+String(p.id+1).padStart(4,'0');
+ el.innerHTML='<canvas></canvas><div class="ov"><span class="chip" style="background:'+TAGS[p.tag].c+'">#'+TAGS[p.tag].k+'</span><div>'+cap+'</div></div><div class="rail"><button class="heart" aria-label="Like"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3.1 4.5 6.9 4.5c2.1 0 3.6 1.1 5.1 3 1.5-1.9 3-3 5.1-3 3.8 0 6 3.8 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg></button><span>like</span></div><div class="dwell"></div>';
+ el.querySelector('.heart').addEventListener('click',ev=>{ev.stopPropagation();toggleLike(p)});
+ el.addEventListener('dblclick',()=>{if(!p.liked)toggleLike(p)});
+ p.el=el;p.cv=el.querySelector('canvas');p.bar=el.querySelector('.dwell');
+ feed.appendChild(el);posts.push(p);io.observe(el);sizeCard(p);drawCard(p.cv.getContext('2d'),p.cw,p.ch,p,0);
+}
+function sizeCard(p){const d=Math.min(2,devicePixelRatio||1),w=feed.clientWidth,h=feed.clientHeight;p.cv.width=w*d;p.cv.height=h*d;p.cw=w;p.ch=h;p.cv.getContext('2d').setTransform(d,0,0,d,0,0)}
+function toggleLike(p){p.liked=!p.liked;p.el.querySelector('.heart').classList.toggle('on',p.liked)}
+function setActive(i){
+ if(i===active||!posts[i])return;
+ const now=performance.now();
+ if(active!=null){if(!auto)commit(posts[active],dwellReward(posts[active],now),now);send(posts[active],'pause')}
+ active=i;activeStart=now;
+ while(posts.length-1-active<2)addPost();
+ if(!auto)posts.forEach(q=>{if(q.id===active||q.id===active+1)mount(q);else if(q.ifr)unmount(q)});
+ const p=posts[active];if(p.ready){send(p,'seekTo',0);send(p,'play');send(p,soundOn?'unMute':'mute')}
+}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function nextVideo(tag){if(!pools[tag].length){pools[tag]=VIDS.filter(v=>v[2]===tag);for(let k=pools[tag].length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[pools[tag][k],pools[tag][j]]=[pools[tag][j],pools[tag][k]]}}return pools[tag].shift()}
+function mount(p){
+ if(!p.vid||p.ifr||p.failed)return;
+ const f=document.createElement('iframe');f.src=PLAYER+p.vid[0]+PARAMS;f.title='TikTok video by @'+p.vid[1];f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.loading='eager';f.referrerPolicy='strict-origin-when-cross-origin';
+ p.el.insertBefore(f,p.el.querySelector('.ov'));p.ifr=f;p.ready=false;
+ clearTimeout(p.timer);p.timer=setTimeout(()=>{if(!p.ready)fail(p)},8000);
+}
+function unmount(p){clearTimeout(p.timer);if(p.ifr){p.ifr.remove();p.ifr=null;p.ready=false}}
+function send(p,type,value){if(p&&p.ifr&&p.ready)try{p.ifr.contentWindow.postMessage({'x-tiktok-player':true,type,value},'*')}catch(e){}}
+function fail(p){
+ unmount(p);p.failed=true;fails++;
+ if(fails>=3&&source==='tiktok'){source='stand';document.getElementById('source').value='stand';const n=document.getElementById('srcNote');n.hidden=false;n.textContent='TikTok\'s player isn\'t loading here, so stand-in posts took over.'}
+}
+addEventListener('message',e=>{
+ let d=e.data;if(typeof d==='string'){try{d=JSON.parse(d)}catch(_){return}}
+ if(!d||typeof d!=='object'||!d['x-tiktok-player'])return;
+ const p=posts&&posts.find(q=>q.ifr&&q.ifr.contentWindow===e.source);if(!p)return;
+ if(d.type==='onPlayerReady'){p.ready=true;clearTimeout(p.timer);p.ifr.classList.add('live');fails=0;if(p.id===active){send(p,'play');send(p,soundOn?'unMute':'mute')}else send(p,'pause')}
+ else if(d.type==='onCurrentTime'&&p.id===active){const v=d.value||{},t=+v.currentTime||0,du=+v.duration||0;if(du)p.dur=du;if(t+.5<(p.lastT||0))p.loops=(p.loops||0)+1;p.lastT=t;p.maxT=Math.max(p.maxT||0,t);p.gotTime=true}
+ else if(d.type==='onPlayerError'||d.type==='onError')fail(p);
+});
+function dwellReward(p,now){const s=(now-activeStart)/1000;model.watch+=s;
+ let base=clamp(s/5,0,1);
+ if(p.gotTime){const watched=(p.loops||0)*(p.dur||0)+(p.maxT||0);base=clamp(watched/Math.min(p.dur||8,15),0,1)}
+ return clamp(base*.85+(p.liked?.3:0),0,1)}
+function commit(p,r,now){
+ if(p.done)return;p.done=true;const res=model.learn(p,r,now);
+ if(res.shard)pulses.push({tag:p.tag,born:now});updatePanel();
+}
+function go(dir){const t=posts[clamp((active||0)+dir,0,posts.length-1)];if(t)feed.scrollTo({top:t.el.offsetTop,behavior:reduce?'auto':'smooth'})}
+document.getElementById('up').onclick=()=>go(-1);
+document.getElementById('down').onclick=()=>go(1);
+document.getElementById('likeBtn').onclick=()=>{if(active!=null)toggleLike(posts[active])};
+feed.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='j'){e.preventDefault();go(1)}else if(e.key==='ArrowUp'||e.key==='k'){e.preventDefault();go(-1)}else if(e.key==='l'&&active!=null)toggleLike(posts[active])});
+document.getElementById('resetBtn').onclick=newSession;
+document.getElementById('source').onchange=e=>{source=e.target.value;document.getElementById('srcNote').hidden=true;newSession()};
+document.getElementById('soundBtn').onclick=()=>{soundOn=!soundOn;const b=document.getElementById('soundBtn');b.setAttribute('aria-pressed',soundOn);b.setAttribute('aria-label',soundOn?'Sound on. Turn sound off':'Sound off. Turn sound on');document.getElementById('sndWave').setAttribute('d',soundOn?'M16 9a4 4 0 010 6M19 6a8 8 0 010 12':'M16 9l5 6M21 9l-5 6');if(active!=null)send(posts[active],soundOn?'unMute':'mute')};
+document.getElementById('creditList').innerHTML=VIDS.map(v=>'<li><i style="background:'+TAGS[v[2]].c+'"></i><a href="https://www.tiktok.com/@'+encodeURIComponent(v[1])+'/video/'+v[0]+'" target="_blank" rel="noopener">@'+esc(v[1])+'</a> <span class="muted">'+TAGS[v[2]].k+'</span></li>').join('');
+document.querySelectorAll('[data-sim]').forEach(b=>b.onclick=()=>runSim(b.dataset.sim));
+function runSim(key){
+ const pe=PERSONAS[key];auto=true;newSession();auto=true;let s=0;
+ const tick=()=>{
+  if(!auto)return;const now=performance.now(),p=posts[active];
+  commit(p,simReward(pe,p,model.r),now);model.watch+=.8+pe.taste[p.tag]*4;
+  while(posts.length-1-active<2)addPost();
+  active++;feed.scrollTop=posts[active].el.offsetTop;s++;
+  if(s<pe.steps)setTimeout(tick,reduce?20:150);else{auto=false;activeStart=performance.now()}
+ };
+ setTimeout(tick,200);
+}
+document.getElementById('revealBtn').onclick=()=>{
+ const m=model,el=document.getElementById('reveal');
+ if(!m.swipes){el.hidden=false;el.textContent='Scroll a few posts first. The reveal needs something to reveal.';return}
+ const avg=(m.sumR/m.swipes).toFixed(2),real=m.served.filter(s=>s.real).length;
+ const lead=real>m.swipes/2?'<b>You were watching real TikTok videos.</b> The bandit chose the order, but how good each one felt came from its creator, so nothing was planted. '+real+' of your '+m.swipes+' posts were real videos.':'<b>You were on the '+m.schedule+' feed.</b> '+(m.schedule==='variable'?m.jackpots+' of your '+m.swipes+' posts were jackpots hidden among dull ones.':'Every one of your '+m.swipes+' posts was about equally good.');
+ el.innerHTML=lead+' Your average reward was '+avg+'. The feed surprised you '+m.shards.length+' time'+(m.shards.length===1?'':'s')+'; each shard on your portrait is one.<div class="strip" aria-label="Quality of each post served">'+m.served.map(s=>'<i style="background:'+rgba(TAGS[s.tag].c,.25+.75*s.q)+';height:'+(6+s.q*16)+'px"></i>').join('')+'</div>';
+ el.hidden=false;
+};
+document.getElementById('saveBtn').onclick=()=>{
+ const W=1200,c=document.createElement('canvas');c.width=W;c.height=W+140;const x=c.getContext('2d');
+ drawPortrait(x,W,{v:disp.v,u:disp.u,shards:model.shards,pulses:[],swipes:model.swipes},performance.now()+5000);
+ x.setTransform(1,0,0,1,0,0);x.fillStyle='#fff';x.fillRect(0,W,W,140);x.fillStyle=INK;x.font='52px "DM Serif Display", serif';x.fillText(document.getElementById('pTitle').textContent,48,W+70);
+ x.font='26px "Hanken Grotesk", sans-serif';x.fillStyle='#5f5a68';x.fillText(document.getElementById('pSub').textContent+'. The Variable Reward Portrait Machine, Meg Kumar',48,W+112);
+ const url=c.toDataURL('image/png'),img=new Image();img.src=url;img.alt='Saved portrait';
+ const box=document.getElementById('saved');box.prepend(img);
+ try{const a=document.createElement('a');a.href=url;a.download='portrait-'+viewerId+'.png';document.body.appendChild(a);a.click();a.remove()}catch(e){}
+};
+document.getElementById('sched').onchange=newSession;
+
+function updatePanel(){
+ const m=model;
+ document.getElementById('rows').innerHTML=TAGS.map((t,i)=>{const mu=clamp(m.mu[i],0,1),u=1/Math.sqrt(1+m.n[i])*.35;
+  return'<div class="row"><span class="nm"><i style="background:'+t.c+'"></i>'+t.k+' <span class="muted">('+t.f+')</span></span><span class="ct">'+m.n[i]+' seen</span><div class="track"><span class="fill" style="width:'+(mu*100).toFixed(1)+'%;background:'+t.c+'"></span><span class="unc" style="left:'+(clamp(mu-u,0,1)*100).toFixed(1)+'%;width:'+((clamp(mu+u,0,1)-clamp(mu-u,0,1))*100).toFixed(1)+'%"></span></div></div>'}).join('');
+ document.getElementById('sSw').textContent=m.swipes;
+ document.getElementById('sSu').textContent=m.shards.length;
+ document.getElementById('sAv').textContent=m.swipes?(m.sumR/m.swipes).toFixed(2):'0.00';
+ const sec=Math.round(m.watch);document.getElementById('sTi').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+ let best=0;m.mu.forEach((v,i)=>{if(v>m.mu[best])best=i});
+ document.getElementById('pTitle').textContent=m.swipes<8?'A stranger, still blurry':NAMES[best];
+ document.getElementById('pSub').textContent='Portrait of viewer '+viewerId+', after '+m.swipes+' swipe'+(m.swipes===1?'':'s');
+}
+
+function sizePortrait(){const d=Math.min(2,devicePixelRatio||1),w=pc.clientWidth;pc.width=w*d;pc.height=w*d;pc.dw=w*d}
+new ResizeObserver(sizePortrait).observe(pc);
+new ResizeObserver(()=>posts&&posts.forEach(p=>{sizeCard(p);drawCard(p.cv.getContext('2d'),p.cw,p.ch,p,0)})).observe(feed);
+
+/* ---------- background buzz ---------- */
+const bz=document.getElementById('buzz'),bx=bz.getContext('2d');let bugs=[];
+function sizeBuzz(){const d=Math.min(2,devicePixelRatio||1);bz.width=innerWidth*d;bz.height=innerHeight*d;bx.setTransform(d,0,0,d,0,0);
+ const r=rng(3),n=Math.round(Math.min(260,innerWidth*innerHeight/5200));bugs=[];
+ for(let k=0;k<n;k++)bugs.push({x:r()*innerWidth,y:r()*innerHeight,s:2+r()*4.5,c:TAGS[k%6].c,sh:k%4,a:r()*6.28,sp:.15+r()*.45,ph:r()*6.28,rot:r()*6.28})}
+sizeBuzz();addEventListener('resize',sizeBuzz);
+function drawBuzz(t){
+ bx.clearRect(0,0,innerWidth,innerHeight);
+ bugs.forEach(b=>{
+  if(!reduce){b.a+=(Math.sin(t*.002+b.ph)*.08)+(Math.random()-.5)*.25;b.x+=Math.cos(b.a)*b.sp;b.y+=Math.sin(b.a)*b.sp;b.rot+=.01;
+   if(b.x<-10)b.x=innerWidth+10;if(b.x>innerWidth+10)b.x=-10;if(b.y<-10)b.y=innerHeight+10;if(b.y>innerHeight+10)b.y=-10}
+  bx.fillStyle=rgba(b.c,.55);bx.save();bx.translate(b.x,b.y);bx.rotate(b.rot);bx.beginPath();
+  if(b.sh===0)bx.arc(0,0,b.s,0,6.283);else if(b.sh===1){bx.moveTo(0,-b.s);bx.lineTo(b.s,b.s*.8);bx.lineTo(-b.s,b.s*.8)}else if(b.sh===2)bx.rect(-b.s*.8,-b.s*.8,b.s*1.6,b.s*1.6);else bx.rect(-b.s*1.4,-b.s*.35,b.s*2.8,b.s*.7);
+  bx.fill();bx.restore()});
+}
+
+/* ---------- main loop ---------- */
+function frame(now){
+ if(model){
+  const tv=viewVals(model.mu),tu=model.n.map(n=>1/Math.sqrt(1+n));
+  for(let i=0;i<6;i++){disp.v[i]+=(tv[i]-disp.v[i])*.08;disp.u[i]+=(tu[i]-disp.u[i])*.08}
+  pulses=pulses.filter(p=>now-p.born<1200);
+  const view={v:disp.v,u:disp.u,shards:model.shards,pulses,swipes:model.swipes};
+  if(pc.dw)drawPortrait(pctx,pc.dw,view,now);
+  if(mini.offsetParent){const d=Math.min(2,devicePixelRatio||1),w=mini.clientWidth*d;if(mini.width!==w){mini.width=w;mini.height=w}drawPortrait(mctx,w,view,now)}
+  const p=posts[active];
+  if(p){if(!p.ready)drawCard(p.cv.getContext('2d'),p.cw,p.ch,p,reduce?0:now/1000);if(!auto&&!p.done)p.bar.style.width=clamp((now-activeStart)/50,0,100)+'%'}
+ }
+ drawBuzz(now);
+ requestAnimationFrame(frame);
+}
+
+/* ---------- Pew chart ---------- */
+const PEW=[['YouTube',92,17],['TikTok',68,21],['Instagram',63,12],['Snapchat',55,12],['Facebook',31,3]];
+document.getElementById('pew').innerHTML=PEW.map(r=>'<div class="bar-row"><b>'+r[0]+'</b><div class="bt"><span class="use" style="width:'+r[1]+'%"></span><span class="const" style="width:'+r[2]+'%"></span></div><span class="num">'+r[1]+'% <span class="muted">/ '+r[2]+'%</span></span></div>').join('');
+
+/* ---------- surprise chart ---------- */
+const N=50,sr=rng(42);
+const lanes=['steady','variable'].map(kind=>{const out=[];let est=.3;for(let t=0;t<N;t++){const q=kind==='steady'?clamp(.55+gauss(sr)*.04,.42,.68):(sr()<.18?.95:.46);const d=q-est;out.push({q,est,d});est+=d*.2}return{kind,pts:out,mean:out.reduce((a,b)=>a+b.q,0)/N,big:out.filter(p=>p.d>.25).length}});
+let mode=1;const sf=document.getElementById('surpriseFig');
+function drawSurprise(){
+ const W=sf.clientWidth,H=sf.clientHeight;if(!W)return;
+ const L=W<520?18:24,Rm=W<520?14:24,top=40,gap=56,lh=(H-top-gap-36)/2,x=t=>L+(W-L-Rm)*t/(N-1);
+ let s='';
+ lanes.forEach((ln,k)=>{
+  const y0=top+k*(lh+gap),y=v=>y0+lh*(1-v);
+  s+='<text x="'+L+'" y="'+(y0-14)+'" font-weight="700">'+(k?'Variable feed':'Steady feed')+'</text>';
+  s+='<text x="'+(W-Rm)+'" y="'+(y0-14)+'" text-anchor="end" fill="'+(mode>=4?'#EF3274':'#5f5a68')+'"'+(mode>=4?' font-weight="700"':'')+'>'+(mode>=4?ln.big+' big surprises':'average '+ln.mean.toFixed(2))+'</text>';
+  s+='<line x1="'+L+'" x2="'+(W-Rm)+'" y1="'+y(0)+'" y2="'+y(0)+'" stroke="#e8e4ec"/>';
+  if(mode>=3)ln.pts.forEach((p,t)=>{if(p.d>0)s+='<line x1="'+x(t)+'" x2="'+x(t)+'" y1="'+y(p.est)+'" y2="'+y(p.q)+'" stroke="#EF3274" stroke-width="'+(p.d>.25?4:2)+'" stroke-linecap="round" opacity="'+(mode===4&&p.d<=.25?.25:1)+'"/>'});
+  if(mode>=2)s+='<polyline fill="none" stroke="#16131c" stroke-width="2" points="'+ln.pts.map((p,t)=>x(t)+','+y(p.est)).join(' ')+'"/>';
+  ln.pts.forEach((p,t)=>{s+='<circle cx="'+x(t)+'" cy="'+y(p.q)+'" r="'+(W<520?3:4)+'" fill="'+(mode>=3&&p.d>.25?'#EF3274':'#b9b2c4')+'"/>'});
+ });
+ const lab=['Each dot is one post: higher is better','Black line: the learner\'s running estimate','Pink: prediction error, the dopamine-like signal','Same average ('+lanes[0].mean.toFixed(2)+' and '+lanes[1].mean.toFixed(2)+'), very different surprise','Both feeds keep the same average reward'][mode-1];
+ s+='<text x="'+L+'" y="'+(H-12)+'" fill="#5f5a68">'+lab+'</text>';
+ sf.innerHTML='<svg role="img" aria-label="Steady and variable feeds with the same average, showing prediction errors">'+s+'</svg>';
+}
+new ResizeObserver(drawSurprise).observe(sf);
+const so=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){document.querySelectorAll('.step').forEach(x=>x.classList.remove('on'));e.target.classList.add('on');mode=+e.target.dataset.m;drawSurprise()}})},{rootMargin:innerWidth<900?'-62% 0px -28% 0px':'-45% 0px -45% 0px'});
+document.querySelectorAll('.step').forEach(s=>so.observe(s));
+document.querySelector('.step').classList.add('on');
+
+/* ---------- iterations and gallery ---------- */
+function paint(cv,fn){const d=Math.min(2,devicePixelRatio||1),w=cv.clientWidth||300;cv.width=w*d;cv.height=w*d;fn(cv.getContext('2d'),w*d)}
+const demo=viewOf(simulate(PERSONAS.calm,'variable',7));
+function paintIter(){paint(document.getElementById('v1'),(c,W)=>drawBloom(c,W,demo));paint(document.getElementById('v2'),(c,W)=>drawPortrait(c,W,demo,1e9))}
+const gal=document.getElementById('gallery');
+const runs={};['calm','skim','chaos'].forEach((k,a)=>['steady','variable'].forEach((s,b)=>{runs[k+s]=simulate(PERSONAS[k],s,100+a*10+b)}));
+gal.innerHTML='<span class="blank"></span>'+['calm','skim','chaos'].map(k=>'<span class="colh">'+PERSONAS[k].name+'</span>').join('')+
+ ['steady','variable'].map(s=>'<span class="lab">'+(s==='steady'?'Steady feed':'Variable feed')+'</span>'+['calm','skim','chaos'].map(k=>{const m=runs[k+s];return'<div><canvas data-run="'+k+s+'" role="img" aria-label="'+PERSONAS[k].name+' on the '+s+' feed"></canvas><div class="cap">'+m.shards.length+' surprise'+(m.shards.length===1?'':'s')+', average reward '+(m.sumR/m.swipes).toFixed(2)+'</div></div>'}).join('')).join('');
+function paintGallery(){gal.querySelectorAll('canvas').forEach(cv=>paint(cv,(c,W)=>drawPortrait(c,W,viewOf(runs[cv.dataset.run]),1e9)))}
+let gt;new ResizeObserver(()=>{clearTimeout(gt);gt=setTimeout(()=>{paintIter();paintGallery()},120)}).observe(document.getElementById('viewers'));
+
+newSession();sizePortrait();requestAnimationFrame(frame);
+}
+</script>
+
+</body>
+</html>
